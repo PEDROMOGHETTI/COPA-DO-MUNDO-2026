@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brasil 2026 - Simulador Hexa</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#0b0f1c;color:#e8eaf0;min-height:100vh}
+.hero{background:linear-gradient(135deg,#001a55 0%,#003015 55%,#0b0f1c 100%);padding:2rem 1.8rem 1.5rem;border-bottom:1px solid rgba(255,255,255,.08);text-align:center}
+.hero-chip{display:inline-block;background:#FEDF00;color:#000;font-size:10px;letter-spacing:2px;padding:3px 10px;border-radius:3px;margin-bottom:.8rem;font-weight:700}
+.hero-title{font-size:clamp(1.8rem,4vw,3.2rem);font-weight:800;line-height:1;color:#fff}
+.hero-title span{color:#FEDF00}
+.hero-sub{font-size:12px;color:#7a849a;margin-top:.5rem}
+.intro{max-width:860px;margin:0 auto;padding:1.5rem 1.5rem .5rem}
+.intro-text{font-size:13px;color:#8b95a8;line-height:1.75;background:#131929;border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:1rem 1.2rem}
+.intro-text strong{color:#e8eaf0}
+.progress-wrap{max-width:860px;margin:.8rem auto 0;padding:0 1.5rem}
+.progress-label{font-size:11px;color:#4a5468;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:.4rem;display:flex;justify-content:space-between}
+.progress-track{height:5px;background:#1a2035;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#009c3b,#FEDF00);border-radius:3px;transition:width .5s}
+.main{max-width:860px;margin:0 auto;padding:1.2rem 1.5rem 3rem}
+.autofill-wrap{text-align:center;margin-bottom:1.5rem;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.autofill-btn{padding:.65rem 1.5rem;border-radius:20px;border:1px solid rgba(254,223,0,.35);background:rgba(254,223,0,.08);color:#FEDF00;cursor:pointer;font-size:13px;font-weight:600;transition:all .2s}
+.autofill-btn:hover{background:rgba(254,223,0,.15)}
+.reset-btn{padding:.6rem 1.4rem;border-radius:20px;border:1px solid rgba(255,255,255,.1);background:#1a2035;color:#7a849a;cursor:pointer;font-size:13px;transition:all .2s}
+.reset-btn:hover{background:#252f48;color:#e8eaf0}
+.analista-banner{background:rgba(254,223,0,.04);border:1px solid rgba(254,223,0,.18);border-radius:10px;padding:1.1rem 1.3rem;margin-bottom:1.5rem;display:none}
+.analista-banner.show{display:block}
+.analista-banner h4{font-size:13px;font-weight:700;color:#FEDF00;margin-bottom:.5rem}
+.analista-banner p{font-size:12px;color:#8b95a8;line-height:1.6}
+.analista-banner p strong{color:#e8eaf0}
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;margin-top:.8rem}
+.proj-item{background:#131929;border-radius:7px;padding:9px 11px;font-size:12px}
+.proj-item .pj-teams{font-weight:600;color:#e8eaf0;margin-bottom:2px}
+.proj-item .pj-score{font-size:1.05rem;font-weight:800;color:#FEDF00}
+.proj-item .pj-note{font-size:11px;color:#5a6480;margin-top:2px;line-height:1.35}
+.phase-header{display:flex;align-items:center;gap:10px;margin:1.8rem 0 .9rem}
+.phase-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.phase-title{font-size:14px;font-weight:700;color:#e8eaf0}
+.phase-sub{font-size:11px;color:#4a5468;margin-top:1px}
+.match-card{background:#131929;border:1px solid rgba(255,255,255,.07);border-radius:12px;margin-bottom:10px;overflow:hidden;transition:border-color .2s}
+.match-card.won{border-color:rgba(0,156,59,.3)}
+.match-card.lost{border-color:rgba(220,50,50,.3)}
+.match-card.draw{border-color:rgba(240,140,0,.3)}
+.match-head{display:flex;align-items:center;padding:.9rem 1.1rem;gap:10px;cursor:pointer}
+.match-meta{font-size:11px;color:#4a5468;white-space:nowrap}
+.match-teams{flex:1;display:flex;align-items:center;justify-content:center;gap:10px}
+.team-side{display:flex;align-items:center;gap:7px}
+.team-side.right{flex-direction:row-reverse}
+.team-flag{font-size:22px}
+.team-name{font-size:13px;font-weight:600;color:#e8eaf0}
+.vs{font-size:11px;color:#4a5468;font-weight:700}
+.score-display{display:flex;align-items:center;gap:8px}
+.score-box{width:36px;height:36px;border-radius:6px;background:#1a2035;border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;color:#e8eaf0;transition:all .2s}
+.score-box.brasil{border-color:rgba(0,156,59,.4);background:rgba(0,156,59,.1)}
+.score-sep{color:#4a5468;font-size:14px;font-weight:700}
+.result-chip{display:inline-block;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:700;letter-spacing:.5px}
+.rc-win{background:rgba(0,156,59,.2);color:#4ade80}
+.rc-loss{background:rgba(220,50,50,.2);color:#f87171}
+.rc-draw{background:rgba(240,140,0,.2);color:#fbbf24}
+.rc-pen-win{background:rgba(0,156,59,.15);color:#86efac}
+.rc-pen-loss{background:rgba(220,50,50,.15);color:#fca5a5}
+.rc-pending{background:rgba(255,255,255,.07);color:#5a6480}
+.match-body{display:none;padding:0 1.1rem 1rem;border-top:1px solid rgba(255,255,255,.06)}
+.match-body.open{display:block}
+.score-controls{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;margin:.9rem 0}
+.team-score-ctrl{display:flex;flex-direction:column;align-items:center;gap:8px}
+.team-score-ctrl.right{align-items:flex-end}
+.score-ctrl-label{font-size:10px;color:#4a5468;letter-spacing:1px;text-transform:uppercase}
+.score-ctrl-row{display:flex;align-items:center;gap:8px}
+.btn-score{width:32px;height:32px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:#1a2035;color:#e8eaf0;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-weight:700;line-height:1}
+.btn-score:hover{background:#252f48;border-color:rgba(254,223,0,.3);color:#FEDF00}
+.score-num{font-size:2.5rem;font-weight:800;min-width:48px;text-align:center;color:#e8eaf0;line-height:1}
+.score-divider{font-size:14px;color:#4a5468;font-weight:700;align-self:center;padding-top:4px}
+.pen-section{margin-top:.7rem;padding:.7rem;background:#1a2035;border-radius:8px;display:none}
+.pen-section.show{display:block}
+.pen-label{font-size:11px;color:#4a5468;margin-bottom:.5rem;letter-spacing:1px;text-transform:uppercase}
+.pen-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.pen-input{width:100%;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,.1);background:#0b0f1c;color:#e8eaf0;font-size:16px;font-weight:700;text-align:center}
+.ctx-box{margin-top:.8rem;padding:.8rem 1rem;background:#0d1220;border-radius:8px;border-left:3px solid #1a2035}
+.ctx-box.green{border-left-color:#009c3b}
+.ctx-box.red{border-left-color:#dc3232}
+.ctx-box.amber{border-left-color:#f08c00}
+.ctx-title{font-size:10px;color:#4a5468;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:5px}
+.ctx-text{font-size:12.5px;color:#8b95a8;line-height:1.6}
+.ctx-text strong{color:#e8eaf0}
+.prob-row{display:flex;gap:0;margin:.6rem 0;border-radius:6px;overflow:hidden;height:26px}
+.prob-seg{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;white-space:nowrap;overflow:hidden}
+.phase-locked{opacity:.35;pointer-events:none}
+.elim-screen{display:none;text-align:center;padding:2rem 1.2rem;background:#131929;border:1px solid rgba(220,50,50,.2);border-radius:12px;margin-top:1rem}
+.elim-screen.show{display:block}
+.champ-screen{display:none;text-align:center;padding:2.5rem 1.5rem;background:linear-gradient(135deg,rgba(0,39,118,.3),rgba(0,156,59,.2));border:1px solid rgba(254,223,0,.3);border-radius:16px;margin-top:1rem}
+.champ-screen.show{display:block}
+.champ-trophy{font-size:5rem;display:block;margin-bottom:.8rem;animation:bounce .8s infinite alternate}
+@keyframes bounce{0%{transform:translateY(0)}100%{transform:translateY(-10px)}}
+.verdict-panel{background:linear-gradient(135deg,rgba(0,39,118,.2),rgba(0,156,59,.12));border:1px solid rgba(254,223,0,.18);border-radius:14px;padding:1.5rem 1.6rem;margin-top:1.8rem}
+.verdict-title{font-size:11px;color:#4a5468;letter-spacing:2px;text-transform:uppercase;margin-bottom:.8rem}
+.verdict-score-row{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.verdict-num{font-size:3.5rem;font-weight:800;line-height:1;color:#FEDF00}
+.verdict-sub{font-size:13px;color:#8b95a8;line-height:1.65}
+.verdict-sub strong{color:#e8eaf0}
+.verdict-text{font-size:13.5px;color:#8b95a8;line-height:1.8}
+.verdict-text strong{color:#e8eaf0}
+.sep{border:none;border-top:1px solid rgba(255,255,255,.06);margin:1.5rem 0}
+.note-analista{font-size:11px;color:#4a5468;font-style:italic;background:#0d1220;border-radius:6px;padding:8px 12px;margin-top:.7rem}
+@media(max-width:580px){.match-meta{display:none}.team-name{font-size:11px}.score-num{font-size:2rem}.hero{padding:1.5rem 1.1rem 1.2rem}.main,.intro,.progress-wrap{padding-left:1.1rem;padding-right:1.1rem}}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-chip">SIMULADOR INTERATIVO - COPA DO MUNDO 2026</div>
+  <div class="hero-title">O CAMINHO DO <span>HEXA</span></div>
+  <div class="hero-sub">Simule cada jogo do Brasil com probabilidades reais - Veredito dinamico automatico</div>
+</div>
+
+<div class="intro">
+  <div class="intro-text">
+    <strong>Como usar:</strong> Clique em <strong>"Preencher com analise do analista"</strong> para ver a projecao completa baseada em dados reais - ou ajuste os placares manualmente com os botoes <strong>+ / -</strong>. Nos jogos de mata-mata, empates ativam o campo de penaltis. O <strong>Veredito Final</strong> se atualiza automaticamente.
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label"><span id="prog-label">0 de 8 jogos simulados</span><span id="prog-pct">0%</span></div>
+  <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="main">
+
+<div class="autofill-wrap">
+  <button class="autofill-btn" onclick="autoFill()">Preencher com analise do analista</button>
+  <button class="reset-btn" onclick="resetAll()">Resetar simulacao</button>
+</div>
+
+<div class="analista-banner" id="analista-banner">
+  <h4>Projecao do Analista - Placares baseados em dados reais</h4>
+  <p>Projecoes baseadas em: <strong>historico de confrontos, ranking FIFA, probabilidades Opta, estilo tatico dos adversarios e momento do elenco brasileiro</strong>. Ajuste livremente qualquer placar apos o preenchimento.</p>
+  <div class="proj-grid">
+    <div class="proj-item"><div class="pj-teams">Brasil x Marrocos</div><div class="pj-score">2 x 1</div><div class="pj-note">Vini Jr. decide. Marrocos marca em transicao - jogo dificil mas controlado</div></div>
+    <div class="proj-item"><div class="pj-teams">Brasil x Haiti</div><div class="pj-score">4 x 0</div><div class="pj-note">Goleada esperada. Historico: Brasil 7x1 Haiti (Copa America 2016)</div></div>
+    <div class="proj-item"><div class="pj-teams">Escocia x Brasil</div><div class="pj-score">0 x 2</div><div class="pj-note">10 derrotas historicas escocesas. Possivel poupar titulares</div></div>
+    <div class="proj-item"><div class="pj-teams">Brasil x Japao (16-avos)</div><div class="pj-score">2 x 0</div><div class="pj-note">Brasil nunca perdeu para o Japao. Controle tatico total</div></div>
+    <div class="proj-item"><div class="pj-teams">Brasil x Alemanha (Oitavas)</div><div class="pj-score">2 x 1</div><div class="pj-note">Vini+Raphinha exploram as costas da defesa alema</div></div>
+    <div class="proj-item"><div class="pj-teams">Brasil x Inglaterra (Quartas)</div><div class="pj-score">1 x 1 (pen 4x3)</div><div class="pj-note">Empate no tempo normal. Brasil passa nos penaltis - jogo de altissima tensao</div></div>
+    <div class="proj-item"><div class="pj-teams">Brasil x Argentina (Semi)</div><div class="pj-score">1 x 0</div><div class="pj-note">Classico sul-americano. Gol heroico no 2o tempo - Endrick ou Vini</div></div>
+    <div class="proj-item" style="border:1px solid rgba(0,200,80,.25)"><div class="pj-teams">Brasil x Espanha (FINAL)</div><div class="pj-score" style="color:#4ade80">2 x 1 - HEXA!</div><div class="pj-note">Vini Jr. bicampeao. Brasil conquista o hexa apos 24 anos de jejum</div></div>
+  </div>
+</div>
+
+<!-- GRUPOS -->
+<div class="phase-header">
+  <div class="phase-icon" style="background:rgba(30,100,200,.15);color:#60a5fa">G</div>
+  <div><div class="phase-title">Fase de Grupos - Grupo C</div><div class="phase-sub">3 jogos - minimo 4 pontos para classificacao segura</div></div>
+</div>
+
+<div class="match-card" id="card-g1">
+  <div class="match-head" onclick="toggle('g1')">
+    <div class="match-meta">13 jun - MetLife, NJ</div>
+    <div class="match-teams">
+      <div class="team-side"><div class="team-flag">&#127463;&#127479;</div><div class="team-name">Brasil</div></div>
+      <div class="score-display">
+        <div class="score-box brasil" id="disp-g1-br">-</div>
+        <div class="score-sep">x</div>
+        <div class="score-box adv" id="disp-g1-adv">-</div>
+      </div>
+      <div class="team-side right"><div class="team-flag">&#127474;&#127462;</div><div class="team-name">Marrocos</div></div>
+    </div>
+    <div><span class="result-chip rc-pending" id="chip-g1">Simular</span></div>
+  </div>
+  <div class="match-body" id="body-g1">
+    <div class="score-controls">
+      <div class="team-score-ctrl">
+        <div class="score-ctrl-label">Brasil</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('g1','br',1)">+</button>
+          <div class="score-num" id="num-g1-br">0</div>
+          <button class="btn-score" onclick="chg('g1','br',-1)">-</button>
+        </div>
+      </div>
+      <div class="score-divider">x</div>
+      <div class="team-score-ctrl right">
+        <div class="score-ctrl-label">Marrocos</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('g1','adv',-1)">-</button>
+          <div class="score-num" id="num-g1-adv">0</div>
+          <button class="btn-score" onclick="chg('g1','adv',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="ctx-box green">
+      <div class="ctx-title">Analise do confronto</div>
+      <div class="ctx-text"><strong>Principal ameaca do Grupo C.</strong> Marrocos foi semifinalista em 2022, joga com bloco baixo e contra-ataque rapido. Unico jogo em que o Brasil pode ceder um gol. Historico: Brasil 3x0 Marrocos (Copa 1998). <strong>Ancelotti alerta: principal adversario do grupo.</strong> Prob. vitoria Brasil: <strong>58%</strong> - Empate: <strong>24%</strong> - Derrota: <strong>18%</strong></div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-seg" style="width:58%;background:#009c3b;color:#fff">Brasil 58%</div>
+      <div class="prob-seg" style="width:24%;background:#f08c00;color:#000">Emp. 24%</div>
+      <div class="prob-seg" style="width:18%;background:#dc3232;color:#fff">Mar. 18%</div>
+    </div>
+    <div class="note-analista">Projecao do analista: <strong>Brasil 2x1 Marrocos</strong> - Vini Jr. abre o placar no 1T, Marrocos empata em lancamento longo, Raphinha decide no 2T</div>
+  </div>
+</div>
+
+<div class="match-card" id="card-g2">
+  <div class="match-head" onclick="toggle('g2')">
+    <div class="match-meta">19 jun - Filadélfia</div>
+    <div class="match-teams">
+      <div class="team-side"><div class="team-flag">&#127463;&#127479;</div><div class="team-name">Brasil</div></div>
+      <div class="score-display">
+        <div class="score-box brasil" id="disp-g2-br">-</div>
+        <div class="score-sep">x</div>
+        <div class="score-box adv" id="disp-g2-adv">-</div>
+      </div>
+      <div class="team-side right"><div class="team-flag">&#127469;&#127481;</div><div class="team-name">Haiti</div></div>
+    </div>
+    <div><span class="result-chip rc-pending" id="chip-g2">Simular</span></div>
+  </div>
+  <div class="match-body" id="body-g2">
+    <div class="score-controls">
+      <div class="team-score-ctrl">
+        <div class="score-ctrl-label">Brasil</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('g2','br',1)">+</button>
+          <div class="score-num" id="num-g2-br">0</div>
+          <button class="btn-score" onclick="chg('g2','br',-1)">-</button>
+        </div>
+      </div>
+      <div class="score-divider">x</div>
+      <div class="team-score-ctrl right">
+        <div class="score-ctrl-label">Haiti</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('g2','adv',-1)">-</button>
+          <div class="score-num" id="num-g2-adv">0</div>
+          <button class="btn-score" onclick="chg('g2','adv',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="ctx-box green">
+      <div class="ctx-title">Analise do confronto</div>
+      <div class="ctx-text"><strong>Jogo mais acessivel.</strong> Haiti (83 FIFA) nunca venceu o Brasil - placar agregado historico: Brasil 14x0. Primeira Copa desde 1974. Prob. vitoria Brasil: <strong>91%</strong> - Empate: <strong>7%</strong> - Derrota: <strong>2%</strong></div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-seg" style="width:91%;background:#009c3b;color:#fff">Brasil 91%</div>
+      <div class="prob-seg" style="width:7%;background:#f08c00;color:#000">7%</div>
+      <div class="prob-seg" style="width:2%;background:#dc3232;color:#fff">2%</div>
+    </div>
+    <div class="note-analista">Projecao do analista: <strong>Brasil 4x0 Haiti</strong> - Endrick (2), Luiz Henrique e Raphinha. Ancelotti pode testar variacao tatica com Neymar</div>
+  </div>
+</div>
+
+<div class="match-card" id="card-g3">
+  <div class="match-head" onclick="toggle('g3')">
+    <div class="match-meta">24 jun - Miami</div>
+    <div class="match-teams">
+      <div class="team-side"><div class="team-flag">&#127988;&#917607;&#917602;&#917619;&#917603;&#917620;&#917631;</div><div class="team-name">Escocia</div></div>
+      <div class="score-display">
+        <div class="score-box adv" id="disp-g3-adv">-</div>
+        <div class="score-sep">x</div>
+        <div class="score-box brasil" id="disp-g3-br">-</div>
+      </div>
+      <div class="team-side right"><div class="team-flag">&#127463;&#127479;</div><div class="team-name">Brasil</div></div>
+    </div>
+    <div><span class="result-chip rc-pending" id="chip-g3">Simular</span></div>
+  </div>
+  <div class="match-body" id="body-g3">
+    <div class="score-controls">
+      <div class="team-score-ctrl">
+        <div class="score-ctrl-label">Brasil</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('g3','br',1)">+</button>
+          <div class="score-num" id="num-g3-br">0</div>
+          <button class="btn-score" onclick="chg('g3','br',-1)">-</button>
+        </div>
+      </div>
+      <div class="score-divider">x</div>
+      <div class="team-score-ctrl right">
+        <div class="score-ctrl-label">Escocia</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('g3','adv',-1)">-</button>
+          <div class="score-num" id="num-g3-adv">0</div>
+          <button class="btn-score" onclick="chg('g3','adv',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="ctx-box green">
+      <div class="ctx-title">Analise do confronto</div>
+      <div class="ctx-text"><strong>Historico impecavel:</strong> Escocia NUNCA venceu o Brasil - 10 derrotas em 10 jogos. Escocia perdeu seus dois ultimos amistosos para Costa do Marfim e Japao. Prob. vitoria Brasil: <strong>79%</strong> - Empate: <strong>16%</strong> - Derrota: <strong>5%</strong></div>
+    </div>
+    <div class="prob-row">
+      <div class="prob-seg" style="width:79%;background:#009c3b;color:#fff">Brasil 79%</div>
+      <div class="prob-seg" style="width:16%;background:#f08c00;color:#000">16%</div>
+      <div class="prob-seg" style="width:5%;background:#dc3232;color:#fff">5%</div>
+    </div>
+    <div class="note-analista">Projecao do analista: <strong>Escocia 0x2 Brasil</strong> - Matheus Cunha e Vini Jr. Ancelotti poupa Raphinha e Marquinhos para o mata-mata</div>
+  </div>
+</div>
+
+<div id="grupos-verdict"></div>
+
+<!-- 16-AVOS -->
+<div id="phase-16avos-wrap" class="phase-locked">
+<div class="phase-header">
+  <div class="phase-icon" style="background:rgba(150,80,220,.12);color:#c084fc">16</div>
+  <div><div class="phase-title">16-avos de Final</div><div class="phase-sub">29 jun - Houston - Adversario: vice-lider do Grupo F (Japao, Holanda, Suecia ou Tunísia)</div></div>
+</div>
+<div class="match-card" id="card-r16">
+  <div class="match-head" onclick="toggle('r16')">
+    <div class="match-meta">29 jun - Houston</div>
+    <div class="match-teams">
+      <div class="team-side"><div class="team-flag">&#127463;&#127479;</div><div class="team-name">Brasil</div></div>
+      <div class="score-display">
+        <div class="score-box brasil" id="disp-r16-br">-</div>
+        <div class="score-sep">x</div>
+        <div class="score-box adv" id="disp-r16-adv">-</div>
+      </div>
+      <div class="team-side right"><div class="team-flag" id="flag-r16">&#127471;&#127477;</div><div class="team-name" id="name-r16">Japao</div></div>
+    </div>
+    <div><span class="result-chip rc-pending" id="chip-r16">Simular</span></div>
+  </div>
+  <div class="match-body" id="body-r16">
+    <div class="score-controls">
+      <div class="team-score-ctrl">
+        <div class="score-ctrl-label">Brasil</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('r16','br',1)">+</button>
+          <div class="score-num" id="num-r16-br">0</div>
+          <button class="btn-score" onclick="chg('r16','br',-1)">-</button>
+        </div>
+      </div>
+      <div class="score-divider">x</div>
+      <div class="team-score-ctrl right">
+        <div class="score-ctrl-label" id="ctrl-r16">Japao</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('r16','adv',-1)">-</button>
+          <div class="score-num" id="num-r16-adv">0</div>
+          <button class="btn-score" onclick="chg('r16','adv',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="pen-section" id="pen-r16">
+      <div class="pen-label">Penaltis</div>
+      <div class="pen-row">
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px">Brasil</div><input class="pen-input" id="pen-r16-br" type="number" min="0" max="20" value="0" oninput="upd('r16')"></div>
+        <div style="text-align:center;font-size:18px;color:#4a5468;padding-top:18px">x</div>
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px;text-align:right">Adversario</div><input class="pen-input" id="pen-r16-adv" type="number" min="0" max="20" value="0" oninput="upd('r16')"></div>
+      </div>
+    </div>
+    <div class="ctx-box amber">
+      <div class="ctx-title">Analise do confronto</div>
+      <div class="ctx-text"><strong>Japao</strong>: matador de gigantes - eliminou Alemanha e Espanha em 2022. Joga compacto com pressao alta. Brasil NUNCA perdeu para o Japao. Prob. vitoria Brasil: <strong>72%</strong> - Empate (prorr.): <strong>18%</strong> - Derrota: <strong>10%</strong></div>
+    </div>
+    <div class="note-analista">Projecao do analista: <strong>Brasil 2x0 Japao</strong> - Bruno Guimaraes controla o meio-campo. Vini e Raphinha decidem nas transicoes</div>
+  </div>
+</div>
+<div id="r16-verdict"></div>
+</div>
+
+<!-- OITAVAS -->
+<div id="phase-oitavas-wrap" class="phase-locked">
+<div class="phase-header">
+  <div class="phase-icon" style="background:rgba(240,140,0,.12);color:#fbbf24">8</div>
+  <div><div class="phase-title">Oitavas de Final</div><div class="phase-sub">5 jul - Nova York/NJ - Adversario provavel: Alemanha ou Franca</div></div>
+</div>
+<div class="match-card" id="card-oitavas">
+  <div class="match-head" onclick="toggle('oitavas')">
+    <div class="match-meta">5 jul - NY/NJ</div>
+    <div class="match-teams">
+      <div class="team-side"><div class="team-flag">&#127463;&#127479;</div><div class="team-name">Brasil</div></div>
+      <div class="score-display">
+        <div class="score-box brasil" id="disp-oitavas-br">-</div>
+        <div class="score-sep">x</div>
+        <div class="score-box adv" id="disp-oitavas-adv">-</div>
+      </div>
+      <div class="team-side right"><div class="team-flag" id="flag-oitavas">&#127465;&#127466;</div><div class="team-name" id="name-oitavas">Alemanha</div></div>
+    </div>
+    <div><span class="result-chip rc-pending" id="chip-oitavas">Simular</span></div>
+  </div>
+  <div class="match-body" id="body-oitavas">
+    <div class="score-controls">
+      <div class="team-score-ctrl">
+        <div class="score-ctrl-label">Brasil</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('oitavas','br',1)">+</button>
+          <div class="score-num" id="num-oitavas-br">0</div>
+          <button class="btn-score" onclick="chg('oitavas','br',-1)">-</button>
+        </div>
+      </div>
+      <div class="score-divider">x</div>
+      <div class="team-score-ctrl right">
+        <div class="score-ctrl-label" id="ctrl-oitavas">Alemanha</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('oitavas','adv',-1)">-</button>
+          <div class="score-num" id="num-oitavas-adv">0</div>
+          <button class="btn-score" onclick="chg('oitavas','adv',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="pen-section" id="pen-oitavas">
+      <div class="pen-label">Penaltis</div>
+      <div class="pen-row">
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px">Brasil</div><input class="pen-input" id="pen-oitavas-br" type="number" min="0" max="20" value="0" oninput="upd('oitavas')"></div>
+        <div style="text-align:center;font-size:18px;color:#4a5468;padding-top:18px">x</div>
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px;text-align:right">Adversario</div><input class="pen-input" id="pen-oitavas-adv" type="number" min="0" max="20" value="0" oninput="upd('oitavas')"></div>
+      </div>
+    </div>
+    <div class="ctx-box amber">
+      <div class="ctx-title">Analise do confronto</div>
+      <div class="ctx-text"><strong>Alemanha</strong> (6o favorito, 5,76% Opta). Joga em 4-2-3-1 com pressing alto. Ultimo confronto direto: Brasil 4x1 Alemanha (amistoso 2023). Vulneravel nas costas da defesa - ponto forte de Vini Jr. e Raphinha. Prob. vitoria Brasil: <strong>55%</strong></div>
+    </div>
+    <div class="note-analista">Projecao do analista: <strong>Brasil 2x1 Alemanha</strong> - Vini Jr. marca 2. Alemanha desconta. Wesley e Marquinhos seguros na defesa</div>
+  </div>
+</div>
+<div id="oitavas-verdict"></div>
+</div>
+
+<!-- QUARTAS -->
+<div id="phase-quartas-wrap" class="phase-locked">
+<div class="phase-header">
+  <div class="phase-icon" style="background:rgba(220,50,50,.12);color:#f87171">4</div>
+  <div><div class="phase-title">Quartas de Final</div><div class="phase-sub">11 jul - Miami - Adversario provavel: Inglaterra ou Croacia</div></div>
+</div>
+<div class="match-card" id="card-quartas">
+  <div class="match-head" onclick="toggle('quartas')">
+    <div class="match-meta">11 jul - Miami</div>
+    <div class="match-teams">
+      <div class="team-side"><div class="team-flag">&#127463;&#127479;</div><div class="team-name">Brasil</div></div>
+      <div class="score-display">
+        <div class="score-box brasil" id="disp-quartas-br">-</div>
+        <div class="score-sep">x</div>
+        <div class="score-box adv" id="disp-quartas-adv">-</div>
+      </div>
+      <div class="team-side right"><div class="team-flag" id="flag-quartas">&#127988;&#917607;&#917602;&#917609;&#917614;&#917607;&#917631;</div><div class="team-name" id="name-quartas">Inglaterra</div></div>
+    </div>
+    <div><span class="result-chip rc-pending" id="chip-quartas">Simular</span></div>
+  </div>
+  <div class="match-body" id="body-quartas">
+    <div class="score-controls">
+      <div class="team-score-ctrl">
+        <div class="score-ctrl-label">Brasil</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('quartas','br',1)">+</button>
+          <div class="score-num" id="num-quartas-br">0</div>
+          <button class="btn-score" onclick="chg('quartas','br',-1)">-</button>
+        </div>
+      </div>
+      <div class="score-divider">x</div>
+      <div class="team-score-ctrl right">
+        <div class="score-ctrl-label" id="ctrl-quartas">Inglaterra</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('quartas','adv',-1)">-</button>
+          <div class="score-num" id="num-quartas-adv">0</div>
+          <button class="btn-score" onclick="chg('quartas','adv',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="pen-section" id="pen-quartas">
+      <div class="pen-label">Penaltis</div>
+      <div class="pen-row">
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px">Brasil</div><input class="pen-input" id="pen-quartas-br" type="number" min="0" max="20" value="0" oninput="upd('quartas')"></div>
+        <div style="text-align:center;font-size:18px;color:#4a5468;padding-top:18px">x</div>
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px;text-align:right">Adversario</div><input class="pen-input" id="pen-quartas-adv" type="number" min="0" max="20" value="0" oninput="upd('quartas')"></div>
+      </div>
+    </div>
+    <div class="ctx-box red">
+      <div class="ctx-title">Analise do confronto</div>
+      <div class="ctx-text"><strong>Inglaterra</strong> (3o favorito, 11,02% Opta). Geracao de ouro com Bellingham, Saka e Foden. Nunca venceu o Brasil em Copa do Mundo. Jogo de altissima intensidade fisica. Prob. vitoria Brasil: <strong>48%</strong> - Empate+pen: <strong>22%</strong> - Derrota: <strong>30%</strong></div>
+    </div>
+    <div class="note-analista">Projecao do analista: <strong>Brasil 1x1 Inglaterra (pen 4x3)</strong> - Vini marca, Inglaterra empata. Alisson salva 2 penaltis - o classico heroi brasileiro</div>
+  </div>
+</div>
+<div id="quartas-verdict"></div>
+</div>
+
+<!-- SEMI -->
+<div id="phase-semi-wrap" class="phase-locked">
+<div class="phase-header">
+  <div class="phase-icon" style="background:rgba(254,223,0,.1);color:#FEDF00">S</div>
+  <div><div class="phase-title">Semifinal</div><div class="phase-sub">15 jul - Atlanta - Adversario provavel: Argentina ou Portugal</div></div>
+</div>
+<div class="match-card" id="card-semi">
+  <div class="match-head" onclick="toggle('semi')">
+    <div class="match-meta">15 jul - Atlanta</div>
+    <div class="match-teams">
+      <div class="team-side"><div class="team-flag">&#127463;&#127479;</div><div class="team-name">Brasil</div></div>
+      <div class="score-display">
+        <div class="score-box brasil" id="disp-semi-br">-</div>
+        <div class="score-sep">x</div>
+        <div class="score-box adv" id="disp-semi-adv">-</div>
+      </div>
+      <div class="team-side right"><div class="team-flag" id="flag-semi">&#127462;&#127479;</div><div class="team-name" id="name-semi">Argentina</div></div>
+    </div>
+    <div><span class="result-chip rc-pending" id="chip-semi">Simular</span></div>
+  </div>
+  <div class="match-body" id="body-semi">
+    <div class="score-controls">
+      <div class="team-score-ctrl">
+        <div class="score-ctrl-label">Brasil</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('semi','br',1)">+</button>
+          <div class="score-num" id="num-semi-br">0</div>
+          <button class="btn-score" onclick="chg('semi','br',-1)">-</button>
+        </div>
+      </div>
+      <div class="score-divider">x</div>
+      <div class="team-score-ctrl right">
+        <div class="score-ctrl-label" id="ctrl-semi">Argentina</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('semi','adv',-1)">-</button>
+          <div class="score-num" id="num-semi-adv">0</div>
+          <button class="btn-score" onclick="chg('semi','adv',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="pen-section" id="pen-semi">
+      <div class="pen-label">Penaltis</div>
+      <div class="pen-row">
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px">Brasil</div><input class="pen-input" id="pen-semi-br" type="number" min="0" max="20" value="0" oninput="upd('semi')"></div>
+        <div style="text-align:center;font-size:18px;color:#4a5468;padding-top:18px">x</div>
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px;text-align:right">Adversario</div><input class="pen-input" id="pen-semi-adv" type="number" min="0" max="20" value="0" oninput="upd('semi')"></div>
+      </div>
+    </div>
+    <div class="ctx-box red">
+      <div class="ctx-title">Analise do confronto</div>
+      <div class="ctx-text"><strong>Argentina</strong> campeã defensora (10,36% Opta). Scaloni consolido uma identidade tatica solida. Messi pode estar em sua ultima Copa. O maior classico do futebol mundial. Prob. vitoria Brasil: <strong>45%</strong> - Empate+pen: <strong>25%</strong> - Derrota: <strong>30%</strong></div>
+    </div>
+    <div class="note-analista">Projecao do analista: <strong>Brasil 1x0 Argentina</strong> - Endrick entra e decide no 2T. Eliminacão da campeã defensora. Brasil na final!</div>
+  </div>
+</div>
+<div id="semi-verdict"></div>
+</div>
+
+<!-- FINAL -->
+<div id="phase-final-wrap" class="phase-locked">
+<div class="phase-header">
+  <div class="phase-icon" style="background:rgba(254,223,0,.2);color:#FEDF00;font-size:16px">F</div>
+  <div><div class="phase-title" style="color:#FEDF00">GRANDE FINAL</div><div class="phase-sub">19 jul - MetLife Stadium, New Jersey - Adversario provavel: Espanha ou Franca</div></div>
+</div>
+<div class="match-card" id="card-final" style="border-color:rgba(254,223,0,.2)">
+  <div class="match-head" onclick="toggle('final')">
+    <div class="match-meta">19 jul - MetLife</div>
+    <div class="match-teams">
+      <div class="team-side"><div class="team-flag">&#127463;&#127479;</div><div class="team-name">Brasil</div></div>
+      <div class="score-display">
+        <div class="score-box brasil" id="disp-final-br">-</div>
+        <div class="score-sep">x</div>
+        <div class="score-box adv" id="disp-final-adv">-</div>
+      </div>
+      <div class="team-side right"><div class="team-flag" id="flag-final">&#127466;&#127480;</div><div class="team-name" id="name-final">Espanha</div></div>
+    </div>
+    <div><span class="result-chip rc-pending" id="chip-final">Simular</span></div>
+  </div>
+  <div class="match-body" id="body-final">
+    <div class="score-controls">
+      <div class="team-score-ctrl">
+        <div class="score-ctrl-label">Brasil</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('final','br',1)">+</button>
+          <div class="score-num" id="num-final-br">0</div>
+          <button class="btn-score" onclick="chg('final','br',-1)">-</button>
+        </div>
+      </div>
+      <div class="score-divider">x</div>
+      <div class="team-score-ctrl right">
+        <div class="score-ctrl-label" id="ctrl-final">Espanha</div>
+        <div class="score-ctrl-row">
+          <button class="btn-score" onclick="chg('final','adv',-1)">-</button>
+          <div class="score-num" id="num-final-adv">0</div>
+          <button class="btn-score" onclick="chg('final','adv',1)">+</button>
+        </div>
+      </div>
+    </div>
+    <div class="pen-section" id="pen-final">
+      <div class="pen-label">Penaltis</div>
+      <div class="pen-row">
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px">Brasil</div><input class="pen-input" id="pen-final-br" type="number" min="0" max="20" value="0" oninput="upd('final')"></div>
+        <div style="text-align:center;font-size:18px;color:#4a5468;padding-top:18px">x</div>
+        <div><div style="font-size:10px;color:#4a5468;margin-bottom:4px;text-align:right">Adversario</div><input class="pen-input" id="pen-final-adv" type="number" min="0" max="20" value="0" oninput="upd('final')"></div>
+      </div>
+    </div>
+    <div class="ctx-box" style="border-left-color:#FEDF00;background:rgba(254,223,0,.04)">
+      <div class="ctx-title">A Grande Final</div>
+      <div class="ctx-text"><strong>Espanha</strong> - favorito N.1 mundial (15,81% Opta). Campeã em 2010. Posse de bola intensa, Yamal e Pedri no comando. Maior obstaculo do torneio. 24 anos de jejum do Brasil. Prob. vitoria Brasil: <strong>43%</strong> - Empate+pen: <strong>22%</strong> - Derrota: <strong>35%</strong></div>
+    </div>
+    <div class="note-analista">Projecao do analista: <strong>Brasil 2x1 Espanha</strong> - Vini Jr. (2) vs Yamal (1). Partida epica. O HEXA apos 24 anos!</div>
+  </div>
+</div>
+
+<div class="champ-screen" id="champ-screen">
+  <span class="champ-trophy">&#127942;</span>
+  <div style="font-size:2.2rem;font-weight:800;color:#FEDF00;margin-bottom:.5rem">HEXA CAMPEAO!</div>
+  <div style="font-size:14px;color:#8b95a8;margin-bottom:1rem">Brasil conquista a Copa do Mundo de 2026 - 19 jul - MetLife Stadium</div>
+  <div style="font-size:4rem">&#127463;&#127479;</div>
+</div>
+<div class="elim-screen" id="vice-screen">
+  <div style="font-size:3rem;margin-bottom:.5rem">&#129352;</div>
+  <div style="font-size:1.5rem;font-weight:800;color:#f08c00;margin-bottom:.5rem">Vice-campeao</div>
+  <div style="font-size:13px;color:#8b95a8">Brasil chega a final mas perde o titulo. Campanha historica mesmo assim.</div>
+</div>
+</div>
+
+<div class="elim-screen" id="elim-screen-grupos"><div style="font-size:3rem;margin-bottom:.5rem">&#128532;</div><div style="font-size:1.4rem;font-weight:800;color:#dc3232;margin-bottom:.5rem">Eliminado na Fase de Grupos</div><div style="font-size:13px;color:#8b95a8">Com os placares simulados, o Brasil nao avanca. Reconfigure os placares.</div></div>
+<div class="elim-screen" id="elim-screen-r16"><div style="font-size:3rem;margin-bottom:.5rem">&#128532;</div><div style="font-size:1.4rem;font-weight:800;color:#dc3232;margin-bottom:.5rem">Eliminado nos 16-avos</div><div style="font-size:13px;color:#8b95a8">Brasil cai no primeiro mata-mata.</div></div>
+<div class="elim-screen" id="elim-screen-oitavas"><div style="font-size:3rem;margin-bottom:.5rem">&#128532;</div><div style="font-size:1.4rem;font-weight:800;color:#dc3232;margin-bottom:.5rem">Eliminado nas Oitavas</div><div style="font-size:13px;color:#8b95a8">Mesma fase de 2022.</div></div>
+<div class="elim-screen" id="elim-screen-quartas"><div style="font-size:3rem;margin-bottom:.5rem">&#128542;</div><div style="font-size:1.4rem;font-weight:800;color:#dc3232;margin-bottom:.5rem">Eliminado nas Quartas</div><div style="font-size:13px;color:#8b95a8">Boa campanha mas eliminado nas quartas de final.</div></div>
+<div class="elim-screen" id="elim-screen-semi"><div style="font-size:3rem;margin-bottom:.5rem">&#128542;</div><div style="font-size:1.4rem;font-weight:800;color:#dc3232;margin-bottom:.5rem">Eliminado na Semifinal</div><div style="font-size:13px;color:#8b95a8">Brasil chega as semis mas nao vai a final.</div></div>
+
+<div class="sep"></div>
+
+<div class="verdict-panel" id="verdict-panel">
+  <div class="verdict-title">VEREDICTO FINAL DA SIMULACAO</div>
+  <div class="verdict-score-row">
+    <div class="verdict-num" id="v-nota">-</div>
+    <div class="verdict-sub" id="v-sub">Clique em "Preencher com analise do analista" ou simule os jogos manualmente para obter o veredicto completo.</div>
+  </div>
+  <div class="verdict-text" id="v-text">Configure os placares de todos os jogos para ver a analise completa da campanha do Brasil na Copa 2026.</div>
+</div>
+
+</div>
+
+<script>
+var SC = {
+  g1:{br:0,adv:0,done:false},g2:{br:0,adv:0,done:false},g3:{br:0,adv:0,done:false},
+  r16:{br:0,adv:0,done:false},oitavas:{br:0,adv:0,done:false},
+  quartas:{br:0,adv:0,done:false},semi:{br:0,adv:0,done:false},final:{br:0,adv:0,done:false}
+};
+
+function toggle(id){document.getElementById('body-'+id).classList.toggle('open');}
+
+function chg(g,s,d){
+  SC[g][s]=Math.max(0,SC[g][s]+d);
+  document.getElementById('num-'+g+'-'+s).textContent=SC[g][s];
+  document.getElementById('disp-'+g+'-'+s).textContent=SC[g][s];
+  markDone(g);
+}
+
+function upd(g){markDone(g);}
+
+function penVal(g){
+  return {
+    br:parseInt(document.getElementById('pen-'+g+'-br').value)||0,
+    adv:parseInt(document.getElementById('pen-'+g+'-adv').value)||0
+  };
+}
+
+function winner(g){
+  var s=SC[g];
+  if(s.br>s.adv) return true;
+  if(s.br<s.adv) return false;
+  var p=penVal(g);
+  return p.br>p.adv;
+}
+
+function markDone(g){
+  var s=SC[g]; s.done=true;
+  var isGroup=(g==='g1'||g==='g2'||g==='g3');
+  var chip=document.getElementById('chip-'+g);
+  var card=document.getElementById('card-'+g);
+  card.classList.remove('won','lost','draw');
+
+  if(isGroup){
+    if(s.br>s.adv){chip.textContent='Vitoria';chip.className='result-chip rc-win';card.classList.add('won');}
+    else if(s.br===s.adv){chip.textContent='Empate';chip.className='result-chip rc-draw';card.classList.add('draw');}
+    else{chip.textContent='Derrota';chip.className='result-chip rc-loss';card.classList.add('lost');}
+  } else {
+    if(s.br===s.adv){document.getElementById('pen-'+g).classList.add('show');}
+    else{document.getElementById('pen-'+g).classList.remove('show');}
+    var w=winner(g);
+    var isPen=(s.br===s.adv);
+    if(w){chip.textContent=isPen?'Vitoria (pen)':'Vitoria';chip.className=isPen?'result-chip rc-pen-win':'result-chip rc-win';card.classList.add('won');}
+    else if(!isPen&&s.br<s.adv){chip.textContent='Derrota';chip.className='result-chip rc-loss';card.classList.add('lost');}
+    else if(isPen){chip.textContent='Derrota (pen)';chip.className='result-chip rc-pen-loss';card.classList.add('lost');}
+  }
+  flow(); prog(); verdict();
+}
+
+function flow(){
+  // GRUPOS
+  if(SC.g1.done&&SC.g2.done&&SC.g3.done){
+    var pts=0;
+    [SC.g1,SC.g2,SC.g3].forEach(function(s){if(s.br>s.adv)pts+=3;else if(s.br===s.adv)pts+=1;});
+    var gv=document.getElementById('grupos-verdict');
+    gv.innerHTML='';
+    if(pts>=4){
+      gv.innerHTML='<div class="ctx-box green" style="margin-top:.5rem"><div class="ctx-title">Classificado!</div><div class="ctx-text">Brasil soma <strong>'+pts+' pontos</strong> e avanca para o mata-mata.</div></div>';
+      unlock('phase-16avos-wrap');hideElim('grupos');
+    } else {
+      gv.innerHTML='<div class="ctx-box red" style="margin-top:.5rem"><div class="ctx-title">Eliminado no Grupo C</div><div class="ctx-text">Com <strong>'+pts+' pontos</strong> o Brasil nao avanca. Altere os placares.</div></div>';
+      ['phase-16avos-wrap','phase-oitavas-wrap','phase-quartas-wrap','phase-semi-wrap','phase-final-wrap'].forEach(lock);
+      showElim('grupos');
+    }
+  }
+  // MATA-MATA
+  var pairs=[
+    {g:'r16',vd:'r16-verdict',next:'phase-oitavas-wrap',elim:'r16',txt:'Classificado para as Oitavas!'},
+    {g:'oitavas',vd:'oitavas-verdict',next:'phase-quartas-wrap',elim:'oitavas',txt:'Classificado para as Quartas!'},
+    {g:'quartas',vd:'quartas-verdict',next:'phase-semi-wrap',elim:'quartas',txt:'Brasil na Semifinal!'},
+    {g:'semi',vd:'semi-verdict',next:'phase-final-wrap',elim:'semi',txt:'BRASIL NA FINAL!'}
+  ];
+  pairs.forEach(function(p){
+    if(SC[p.g].done){
+      var vd=document.getElementById(p.vd); vd.innerHTML='';
+      var w=winner(p.g);
+      if(w){
+        vd.innerHTML='<div class="ctx-box green" style="margin-top:.5rem"><div class="ctx-title">'+p.txt+'</div></div>';
+        unlock(p.next);hideElim(p.elim);
+      } else {
+        vd.innerHTML='<div class="ctx-box red" style="margin-top:.5rem"><div class="ctx-title">Eliminado</div></div>';
+        showElim(p.elim);
+        // lock downstream
+        var idx=pairs.indexOf(p);
+        for(var i=idx+1;i<pairs.length;i++) lock(pairs[i].next);
+        lock('phase-final-wrap');
+      }
+    }
+  });
+  // FINAL
+  if(SC.final.done){
+    var w=winner('final');
+    document.getElementById('champ-screen').classList[w?'add':'remove']('show');
+    document.getElementById('vice-screen').classList[w?'remove':'add']('show');
+  }
+}
+
+function lock(id){var el=document.getElementById(id);if(el)el.classList.add('phase-locked');}
+function unlock(id){var el=document.getElementById(id);if(el)el.classList.remove('phase-locked');}
+
+function showElim(ph){
+  ['grupos','r16','oitavas','quartas','semi'].forEach(function(p){var el=document.getElementById('elim-screen-'+p);if(el)el.classList.remove('show');});
+  var el=document.getElementById('elim-screen-'+ph);if(el)el.classList.add('show');
+  document.getElementById('champ-screen').classList.remove('show');
+  document.getElementById('vice-screen').classList.remove('show');
+}
+function hideElim(ph){var el=document.getElementById('elim-screen-'+ph);if(el)el.classList.remove('show');}
+
+function prog(){
+  var done=0;
+  ['g1','g2','g3','r16','oitavas','quartas','semi','final'].forEach(function(g){if(SC[g].done)done++;});
+  var pct=Math.round(done/8*100);
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-label').textContent=done+' de 8 jogos simulados';
+  document.getElementById('prog-pct').textContent=pct+'%';
+}
+
+function verdict(){
+  var n=5.0,wins=0,draws=0,losses=0,penW=0,eliminated=null;
+  var ph=['g1','g2','g3','r16','oitavas','quartas','semi','final'];
+  var nm={g1:'Marrocos',g2:'Haiti',g3:'Escocia',r16:'16-avos',oitavas:'Oitavas',quartas:'Quartas',semi:'Semifinal',final:'Final'};
+  for(var i=0;i<ph.length;i++){
+    var g=ph[i];if(!SC[g].done)break;var s=SC[g];
+    if(g==='g1'||g==='g2'||g==='g3'){
+      if(s.br>s.adv){wins++;n+=0.3;}else if(s.br===s.adv){draws++;n+=0.1;}else{losses++;}
+    } else {
+      var w=winner(g);var isPen=(s.br===s.adv);
+      if(w){if(isPen){penW++;n+=0.4;}else{wins++;n+=0.5;}}
+      else{eliminated=nm[g];break;}
+    }
+  }
+  n=Math.min(10,Math.max(1,Math.round(n*10)/10));
+  var vn=document.getElementById('v-nota');
+  var vs=document.getElementById('v-sub');
+  var vt=document.getElementById('v-text');
+  vn.textContent=n.toFixed(1);
+  if(n>=9){vn.style.color='#4ade80';vs.innerHTML='<strong>HEXA CONQUISTADO!</strong><br>Simulacao perfeita - Brasil campeao do mundo!';vt.innerHTML='Com '+wins+' vitorias, '+draws+' empates'+( penW?' e '+penW+' classificacoes nos penaltis':'')+', o Brasil conquistou a Copa 2026 nesta simulacao. O jejum de 24 anos acabou!';}
+  else if(n>=7.5){vn.style.color='#FEDF00';vs.innerHTML='<strong>Campanha historica - Final ou Semifinal</strong>';vt.innerHTML='O Brasil fez uma das melhores campanhas recentes.'+(eliminated?' Caiu em: <strong>'+eliminated+'</strong>.':'Chegou a final!')+' Qualidade tecnica demonstrada em todos os jogos.';}
+  else if(n>=5.5){vn.style.color='#f08c00';vs.innerHTML='<strong>Campanha razoavel - Eliminado antes do esperado</strong>';vt.innerHTML='Com os placares simulados, o Brasil '+(eliminated?'caiu em <strong>'+eliminated+'</strong>':'passou de fase')+'. Os numeros refletem as vulnerabilidades reais: entrosamento limitado, baixas de Rodrygo e Estevao.';}
+  else{vn.style.color='#f87171';vs.innerHTML='<strong>Campanha decepcionante</strong>';vt.innerHTML='Simulacao desfavoravel.'+(eliminated?' Eliminado em: <strong>'+eliminated+'</strong>.':'')+' Altere os placares para simular outro cenario.';}
+}
+
+function setScore(g,br,adv){
+  SC[g].br=br; SC[g].adv=adv;
+  document.getElementById('num-'+g+'-br').textContent=br; document.getElementById('disp-'+g+'-br').textContent=br;
+  document.getElementById('num-'+g+'-adv').textContent=adv; document.getElementById('disp-'+g+'-adv').textContent=adv;
+}
+function setPen(g,br,adv){
+  document.getElementById('pen-'+g+'-br').value=br;
+  document.getElementById('pen-'+g+'-adv').value=adv;
+  document.getElementById('pen-'+g).classList.add('show');
+}
+function openCard(id){document.getElementById('body-'+id).classList.add('open');}
+
+function autoFill(){
+  resetAll();
+  setTimeout(function(){
+    document.getElementById('analista-banner').classList.add('show');
+    // Grupos
+    setScore('g1',2,1); setScore('g2',4,0); setScore('g3',2,0);
+    // Mata-mata
+    setScore('r16',2,0);
+    setScore('oitavas',2,1);
+    setScore('quartas',1,1); setPen('quartas',4,3);
+    setScore('semi',1,0);
+    setScore('final',2,1);
+    // Abrir todos
+    ['g1','g2','g3','r16','oitavas','quartas','semi','final'].forEach(openCard);
+    // Marcar como done e disparar logica
+    ['g1','g2','g3','r16','oitavas','quartas','semi','final'].forEach(function(g){SC[g].done=true;});
+    // Unlock todas as fases
+    ['phase-16avos-wrap','phase-oitavas-wrap','phase-quartas-wrap','phase-semi-wrap','phase-final-wrap'].forEach(unlock);
+    // Atualizar chips
+    var defs=[
+      {id:'g1',br:2,adv:1,grupo:true},{id:'g2',br:4,adv:0,grupo:true},{id:'g3',br:2,adv:0,grupo:true},
+      {id:'r16',br:2,adv:0,pen:false},{id:'oitavas',br:2,adv:1,pen:false},
+      {id:'quartas',br:1,adv:1,pen:true,pb:4,pa:3},
+      {id:'semi',br:1,adv:0,pen:false},{id:'final',br:2,adv:1,pen:false}
+    ];
+    defs.forEach(function(d){
+      var chip=document.getElementById('chip-'+d.id);
+      var card=document.getElementById('card-'+d.id);
+      card.classList.remove('won','lost','draw');
+      if(d.grupo){
+        if(d.br>d.adv){chip.textContent='Vitoria';chip.className='result-chip rc-win';card.classList.add('won');}
+        else if(d.br===d.adv){chip.textContent='Empate';chip.className='result-chip rc-draw';card.classList.add('draw');}
+        else{chip.textContent='Derrota';chip.className='result-chip rc-loss';card.classList.add('lost');}
+      } else if(d.pen){
+        var w=d.pb>d.pa;
+        chip.textContent=w?'Vitoria (pen)':'Derrota (pen)';
+        chip.className=w?'result-chip rc-pen-win':'result-chip rc-pen-loss';
+        card.classList.add(w?'won':'lost');
+      } else {
+        if(d.br>d.adv){chip.textContent='Vitoria';chip.className='result-chip rc-win';card.classList.add('won');}
+        else{chip.textContent='Derrota';chip.className='result-chip rc-loss';card.classList.add('lost');}
+      }
+    });
+    flow(); prog(); verdict();
+  },80);
+}
+
+function resetAll(){
+  ['g1','g2','g3','r16','oitavas','quartas','semi','final'].forEach(function(g){
+    SC[g]={br:0,adv:0,done:false};
+    document.getElementById('num-'+g+'-br').textContent=0; document.getElementById('disp-'+g+'-br').textContent='-';
+    document.getElementById('num-'+g+'-adv').textContent=0; document.getElementById('disp-'+g+'-adv').textContent='-';
+    var chip=document.getElementById('chip-'+g);
+    chip.textContent='Simular';chip.className='result-chip rc-pending';
+    document.getElementById('card-'+g).classList.remove('won','lost','draw');
+    document.getElementById('body-'+g).classList.remove('open');
+    var pen=document.getElementById('pen-'+g);
+    if(pen){pen.classList.remove('show');document.getElementById('pen-'+g+'-br').value=0;document.getElementById('pen-'+g+'-adv').value=0;}
+  });
+  ['grupos-verdict','r16-verdict','oitavas-verdict','quartas-verdict','semi-verdict'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='';});
+  ['grupos','r16','oitavas','quartas','semi'].forEach(function(p){var el=document.getElementById('elim-screen-'+p);if(el)el.classList.remove('show');});
+  document.getElementById('champ-screen').classList.remove('show');
+  document.getElementById('vice-screen').classList.remove('show');
+  ['phase-16avos-wrap','phase-oitavas-wrap','phase-quartas-wrap','phase-semi-wrap','phase-final-wrap'].forEach(lock);
+  document.getElementById('analista-banner').classList.remove('show');
+  document.getElementById('v-nota').textContent='-'; document.getElementById('v-nota').style.color='#FEDF00';
+  document.getElementById('v-sub').textContent='Clique em "Preencher com analise do analista" ou simule os jogos manualmente.';
+  document.getElementById('v-text').textContent='Configure os placares para ver a analise completa.';
+  document.getElementById('prog-fill').style.width='0%';
+  document.getElementById('prog-label').textContent='0 de 8 jogos simulados';
+  document.getElementById('prog-pct').textContent='0%';
+}
+</script>
+</body>
+</html>
